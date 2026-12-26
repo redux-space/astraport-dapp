@@ -1,10 +1,12 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
 import { Doughnut } from 'react-chartjs-2';
+import { useTheme } from 'next-themes';
 import { AssetAllocation } from '@/types/rebalancing';
 import { formatPercent } from '@/utils';
+import { createDoughnutChartConfig } from '@/utils/chartConfig';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
@@ -39,23 +41,27 @@ const buildData = (
   ],
 });
 
-const doughnutOptions = {
-  responsive: true,
-  maintainAspectRatio: false,
-  plugins: {
-    legend: { display: false },
-    tooltip: {
-      callbacks: {
-        label: (ctx: { label: string; parsed: number }) =>
-          `${ctx.label}: ${formatPercent(ctx.parsed)}`,
-      },
-    },
-  },
-  cutout: '62%',
-};
-
 export const AllocationVisualization: React.FC<Props> = ({ allocations }) => {
+  const { resolvedTheme } = useTheme();
   const visible = allocations.filter((a) => a.currentPercent > 0 || a.targetPercent > 0);
+
+  const doughnutOptions = useMemo(
+    () =>
+      createDoughnutChartConfig({
+        theme: resolvedTheme,
+        showLegend: false,
+        overrides: {
+          plugins: {
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.label}: ${formatPercent(ctx.parsed)}`,
+              },
+            },
+          },
+        },
+      }),
+    [resolvedTheme]
+  );
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">

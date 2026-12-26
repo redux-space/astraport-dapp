@@ -1,12 +1,16 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend } from 'chart.js';
 import { Line } from 'react-chartjs-2';
+import { useTheme } from 'next-themes';
+import { createLineChartConfig } from '@/utils/chartConfig';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend);
 
 export const PortfolioChart: React.FC = () => {
+  const { resolvedTheme } = useTheme();
+
   const chartData = {
     labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
     datasets: [
@@ -20,18 +24,25 @@ export const PortfolioChart: React.FC = () => {
     ],
   };
 
-  const options = {
-    responsive: true,
-    plugins: {
-      legend: {
-        position: 'top' as const,
-      },
-      title: {
-        display: true,
-        text: 'Portfolio Performance',
-      },
-    },
-  };
+  const options = useMemo(
+    () =>
+      createLineChartConfig({
+        theme: resolvedTheme,
+        maintainAspectRatio: true,
+        overrides: {
+          plugins: {
+            legend: {
+              position: 'top',
+            },
+            title: {
+              display: true,
+              text: 'Portfolio Performance',
+            },
+          },
+        },
+      }),
+    [resolvedTheme]
+  );
 
   return (
     <div className="bg-white p-6 rounded-lg shadow">

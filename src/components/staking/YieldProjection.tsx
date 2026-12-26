@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -13,8 +13,10 @@ import {
   Filler,
 } from 'chart.js';
 import { Line } from 'react-chartjs-2';
+import { useTheme } from 'next-themes';
 import { YieldProjection } from '@/types/staking';
 import { StakingService } from '@/services/staking';
+import { createAreaChartConfig } from '@/utils/chartConfig';
 import { Calculator, TrendingUp } from 'lucide-react';
 
 ChartJS.register(
@@ -52,6 +54,7 @@ const COMPOUNDING_OPTIONS: { label: string; value: CompoundingFrequency }[] = [
 export const YieldProjectionCalculator: React.FC<YieldProjectionProps> = ({
   defaultAsset = 'XLM',
 }) => {
+  const { resolvedTheme } = useTheme();
   const [amount, setAmount] = useState<number>(1000);
   const [apy, setApy] = useState<number>(5.2);
   const [lockupDays, setLockupDays] = useState<number>(90);
@@ -109,31 +112,30 @@ export const YieldProjectionCalculator: React.FC<YieldProjectionProps> = ({
     ],
   };
 
-  const chartOptions = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: { display: false },
-      tooltip: {
-        callbacks: {
-          label: (ctx: { parsed: { y: number } }) =>
-            ` $${ctx.parsed.y.toFixed(2)}`,
+  const chartOptions = useMemo(
+    () =>
+      createAreaChartConfig({
+        theme: resolvedTheme,
+        showLegend: false,
+        overrides: {
+          plugins: {
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` $${(ctx.parsed.y ?? 0).toFixed(2)}`,
+              },
+            },
+          },
+          scales: {
+            y: {
+              ticks: {
+                callback: (value) => `$${Number(value).toLocaleString()}`,
+              },
+            },
+          },
         },
-      },
-    },
-    scales: {
-      y: {
-        ticks: {
-          callback: (value: number | string) =>
-            `$${Number(value).toLocaleString()}`,
-        },
-        grid: { color: 'rgba(0,0,0,0.05)' },
-      },
-      x: {
-        grid: { display: false },
-      },
-    },
-  };
+      }),
+    [resolvedTheme]
+  );
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 space-y-6">
@@ -268,7 +270,7 @@ export const YieldProjectionCalculator: React.FC<YieldProjectionProps> = ({
                 Growth Over {lockupDays} Days
               </span>
             </div>
-            <Line data={chartData} options={chartOptions as never} />
+            <Line data={chartData} options={chartOptions} />
           </div>
         )
       )}

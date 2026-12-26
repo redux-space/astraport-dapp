@@ -12,11 +12,13 @@ import {
   Filler,
 } from 'chart.js';
 import { Line } from 'react-chartjs-2';
+import { useTheme } from 'next-themes';
 import { StakedAsset } from '@/types/staking';
 import {
   currentPenaltyRate,
   penaltyDecayCurve,
 } from '@/utils/penalty';
+import { createAreaChartConfig } from '@/utils/chartConfig';
 
 ChartJS.register(
   CategoryScale,
@@ -43,6 +45,7 @@ export const PenaltyDecayChart: React.FC<PenaltyDecayChartProps> = ({
   position,
   className = '',
 }) => {
+  const { resolvedTheme } = useTheme();
   const DAY_MS = 24 * 60 * 60 * 1000;
   const totalDays = Math.max(
     1,
@@ -94,35 +97,32 @@ export const PenaltyDecayChart: React.FC<PenaltyDecayChartProps> = ({
 
   const options = useMemo(
     () =>
-      ({
-        responsive: true,
-        maintainAspectRatio: false,
-        interaction: { mode: 'index' as const, intersect: false },
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            callbacks: {
-              title: (items: Array<{ label: string }>) =>
-                items.length ? `Day ${items[0].label}` : '',
-              label: (item: { parsed: { y: number | null } }) =>
-                `${(item.parsed.y ?? 0).toFixed(2)}% penalty`,
+      createAreaChartConfig({
+        theme: resolvedTheme,
+        showLegend: false,
+        overrides: {
+          plugins: {
+            tooltip: {
+              callbacks: {
+                title: (items) => (items.length ? `Day ${items[0].label}` : ''),
+                label: (item) => `${(item.parsed.y ?? 0).toFixed(2)}% penalty`,
+              },
+            },
+          },
+          scales: {
+            x: {
+              title: { display: true, text: 'Days since staking' },
+              ticks: { maxTicksLimit: 8 },
+            },
+            y: {
+              beginAtZero: true,
+              suggestedMax: 12,
+              title: { display: true, text: 'Penalty %' },
             },
           },
         },
-        scales: {
-          x: {
-            title: { display: true, text: 'Days since staking' },
-            ticks: { maxTicksLimit: 8 },
-            grid: { display: false },
-          },
-          y: {
-            beginAtZero: true,
-            suggestedMax: 12,
-            title: { display: true, text: 'Penalty %' },
-          },
-        },
-      }) as const,
-    []
+      }),
+    [resolvedTheme]
   );
 
   return (
