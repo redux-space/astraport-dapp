@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -13,9 +13,11 @@ import {
   Filler,
 } from 'chart.js';
 import { Line } from 'react-chartjs-2';
+import { useTheme } from 'next-themes';
 import { StakedAsset } from '@/types/staking';
 import { ArrowLeft, Lock, TrendingUp, Clock, DollarSign, Award } from 'lucide-react';
 import { formatDistanceToNow } from '@/utils/formatters';
+import { createAreaChartConfig } from '@/utils/chartConfig';
 
 ChartJS.register(
   CategoryScale,
@@ -41,6 +43,7 @@ export const AssetDetailPage: React.FC<AssetDetailPageProps> = ({
   onUnstake,
   onCompound,
 }) => {
+  const { resolvedTheme } = useTheme();
   const performance = asset.performance ?? [];
   const chartLabels = performance.map((p) => p.date);
   const chartValues = performance.map((p) => p.value);
@@ -60,31 +63,33 @@ export const AssetDetailPage: React.FC<AssetDetailPageProps> = ({
     ],
   };
 
-  const chartOptions = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: { display: false },
-      tooltip: {
-        callbacks: {
-          label: (ctx: { parsed: { y: number } }) =>
-            ` $${ctx.parsed.y.toFixed(2)}`,
+  const chartOptions = useMemo(
+    () =>
+      createAreaChartConfig({
+        theme: resolvedTheme,
+        showLegend: false,
+        overrides: {
+          plugins: {
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` $${(ctx.parsed.y ?? 0).toFixed(2)}`,
+              },
+            },
+          },
+          scales: {
+            y: {
+              ticks: { callback: (v) => `$${Number(v).toFixed(0)}` },
+            },
+            x: {
+              ticks: {
+                maxTicksLimit: 6,
+              },
+            },
+          },
         },
-      },
-    },
-    scales: {
-      y: {
-        ticks: { callback: (v: number | string) => `$${Number(v).toFixed(0)}` },
-        grid: { color: 'rgba(0,0,0,0.05)' },
-      },
-      x: {
-        grid: { display: false },
-        ticks: {
-          maxTicksLimit: 6,
-        },
-      },
-    },
-  };
+      }),
+    [resolvedTheme]
+  );
 
   const daysUntilUnlock = Math.ceil(
     (asset.lockupDate - Date.now()) / (1000 * 60 * 60 * 24)
@@ -211,7 +216,7 @@ export const AssetDetailPage: React.FC<AssetDetailPageProps> = ({
             </h3>
           </div>
           <div className="h-56">
-            <Line data={chartData} options={chartOptions as never} />
+            <Line data={chartData} options={chartOptions} />
           </div>
         </div>
       )}

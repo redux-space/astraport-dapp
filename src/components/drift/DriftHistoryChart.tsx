@@ -1,6 +1,8 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useMemo } from 'react';
 import { Chart, registerables } from 'chart.js';
+import { useTheme } from 'next-themes';
 import { AssetDrift } from '@/types/drift';
+import { createLineChartConfig } from '@/utils/chartConfig';
 
 Chart.register(...registerables);
 
@@ -21,9 +23,47 @@ const ASSET_COLORS: Record<string, string> = {
 const DriftHistoryChart: React.FC<DriftHistoryChartProps> = ({ assetDrifts }) => {
   const chartRef = useRef<HTMLCanvasElement>(null);
   const chartInstance = useRef<Chart | null>(null);
+  const { resolvedTheme } = useTheme();
 
   // Process data for the chart
-  const { labels, datasets } = processChartData(assetDrifts);
+  const { labels, datasets } = useMemo(() => processChartData(assetDrifts), [assetDrifts]);
+
+  const options = useMemo(
+    () =>
+      createLineChartConfig({
+        theme: resolvedTheme,
+        overrides: {
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                padding: 20,
+              },
+            },
+          },
+          scales: {
+            x: {
+              grid: {
+                tickLength: 0,
+              },
+              ticks: {
+                maxRotation: 0,
+              },
+            },
+            y: {
+              grid: {
+                tickLength: 0,
+              },
+              title: {
+                display: true,
+                text: 'Drift %',
+              },
+            },
+          },
+        },
+      }),
+    [resolvedTheme]
+  );
 
   useEffect(() => {
     if (!chartRef.current || assetDrifts.length === 0) return;
@@ -41,59 +81,9 @@ const DriftHistoryChart: React.FC<DriftHistoryChartProps> = ({ assetDrifts }) =>
       type: 'line',
       data: {
         labels,
-        datasets
+        datasets,
       },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: {
-            position: 'bottom',
-            labels: {
-              color: '#9ca3af',
-              padding: 20
-            }
-          },
-          tooltip: {
-            backgroundColor: 'rgba(17, 24, 39, 0.95)',
-            titleColor: '#f9fafb',
-            bodyColor: '#f9fafb',
-            borderColor: '#374151',
-            borderWidth: 1,
-            cornerRadius: 8
-          }
-        },
-        scales: {
-          x: {
-            grid: {
-              color: 'rgba(55, 65, 81, 0.3)',
-              tickLength: 0
-            },
-            ticks: {
-              color: '#9ca3af',
-              maxRotation: 0
-            }
-          },
-          y: {
-            grid: {
-              color: 'rgba(55, 65, 81, 0.3)',
-              tickLength: 0
-            },
-            ticks: {
-              color: '#9ca3af'
-            },
-            title: {
-              display: true,
-              text: 'Drift %',
-              color: '#9ca3af'
-            }
-          }
-        },
-        interaction: {
-          mode: 'index',
-          intersect: false
-        }
-      }
+      options,
     });
 
     return () => {
@@ -101,7 +91,7 @@ const DriftHistoryChart: React.FC<DriftHistoryChartProps> = ({ assetDrifts }) =>
         chartInstance.current.destroy();
       }
     };
-  }, [labels, datasets, assetDrifts.length]);
+  }, [labels, datasets, options, assetDrifts.length]);
 
   if (assetDrifts.length === 0) {
     return (
