@@ -48,8 +48,41 @@ const DriftThresholdConfigModal: React.FC<DriftThresholdConfigModalProps> = ({
     });
   };
 
+  const footer = (
+    <div className="flex flex-col sm:flex-row gap-3">
+      <button
+        type="button"
+        onClick={handleReset}
+        className="flex-1 px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-slate-300 font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+      >
+        Reset to Defaults
+      </button>
+      <button
+        type="button"
+        onClick={onClose}
+        className="flex-1 px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-slate-300 font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        onClick={handleSave}
+        className="flex-1 px-4 py-2.5 rounded-lg bg-brand-navy dark:bg-brand-teal text-white dark:text-brand-navy font-semibold hover:bg-stellar-700 dark:hover:bg-stellar-400 transition-colors"
+      >
+        Save Changes
+      </button>
+    </div>
+  );
+
   return (
-    <Modal open={open} onClose={onClose} title="Configure Drift Thresholds" titleId="drift-thresholds-modal-title">
+    <Modal
+      open={open}
+      onClose={onClose}
+      size="lg"
+      title="Configure Drift Thresholds"
+      titleId="drift-thresholds-modal-title"
+      footer={footer}
+    >
       <div className="space-y-6 p-1">
         <p className="text-sm text-gray-600 dark:text-slate-400">
           Set thresholds that trigger alerts when your portfolio allocation drifts beyond acceptable limits.
@@ -127,28 +160,6 @@ const DriftThresholdConfigModal: React.FC<DriftThresholdConfigModalProps> = ({
               </div>
             )}
           </div>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-gray-200 dark:border-gray-700">
-          <button
-            onClick={handleReset}
-            className="flex-1 px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-slate-300 font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
-          >
-            Reset to Defaults
-          </button>
-          <button
-            onClick={onClose}
-            className="flex-1 px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-slate-300 font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleSave}
-            className="flex-1 px-4 py-2.5 rounded-lg bg-brand-navy dark:bg-brand-teal text-white dark:text-brand-navy font-semibold hover:bg-stellar-700 dark:hover:bg-stellar-400 transition-colors"
-          >
-            Save Changes
-          </button>
         </div>
       </div>
     </Modal>
